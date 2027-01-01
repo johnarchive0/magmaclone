@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Magma Clone — Drawing Studio</title>
+<meta name="description" content="A private, ad-free, telemetry-free drawing studio. All drawing stays in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff6a3d' d='M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-2-1-3-1-5 3 2 5 4.5 5 8a7 7 0 1 1-14 0c0-6 6-8 7-12z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="topbar">
+  <div class="brand" title="Magma Clone — an original drawing app, not affiliated with Magma">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-2-1-3-1-5 3 2 5 4.5 5 8a7 7 0 1 1-14 0c0-6 6-8 7-12z"/></svg>
+    <span>Magma<em>Clone</em></span>
+  </div>
+  <input id="docTitle" value="Untitled" maxlength="80" spellcheck="false" autocomplete="off" aria-label="Document title">
+  <div class="tb-group">
+    <button id="undoBtn" class="tb-btn icon" title="Undo (Ctrl+Z)" disabled>
+      <svg viewBox="0 0 24 24"><path d="M7 6l-4 4 4 4"/><path d="M3 10h12a5 5 0 0 1 0 10h-4"/></svg>
+    </button>
+    <button id="redoBtn" class="tb-btn icon" title="Redo (Ctrl+Shift+Z)" disabled>
+      <svg viewBox="0 0 24 24"><path d="M17 6l4 4-4 4"/><path d="M21 10H9a5 5 0 0 0 0 10h4"/></svg>
+    </button>
+  </div>
+  <div class="tb-group">
+    <button id="zoomOut" class="tb-btn" title="Zoom out (-)">−</button>
+    <button id="zoomLevel" class="tb-btn wide" title="Zoom to 100% (1)">100%</button>
+    <button id="zoomIn" class="tb-btn" title="Zoom in (+)">+</button>
+    <button id="zoomFit" class="tb-btn wide" title="Fit canvas (0)">Fit</button>
+  </div>
+  <div class="tb-spacer"></div>
+  <div class="menu-wrap">
+    <button id="fileBtn" class="tb-btn wide accent">File ▾</button>
+    <div id="fileMenu" class="menu hidden">
+      <button data-action="new">New Canvas… <kbd>N</kbd></button>
+      <button data-action="open">Open Project… <kbd>Ctrl+O</kbd></button>
+      <button data-action="save">Save Project <kbd>Ctrl+S</kbd></button>
+      <button data-action="export">Export PNG <kbd>Ctrl+E</kbd></button>
+      <button data-action="import">Import Image…</button>
+    </div>
+  </div>
+  <button id="panelsToggle" class="tb-btn wide">Panels</button>
+</header>
+
+<div id="main">
+  <nav id="toolbar" aria-label="Tools">
+    <button class="tool-btn" data-tool="brush" title="Brush (B)">
+      <svg viewBox="0 0 24 24"><path d="M15 4l5 5L9 20H4v-5L15 4z"/><path d="M13 6l5 5"/></svg>
+    </button>
+    <button class="tool-btn" data-tool="eraser" title="Eraser (E)">
+      <svg viewBox="0 0 24 24"><path d="M16 3l5 5-11 11H5l-2-2L16 3z"/><path d="M8 11l5 5"/><path d="M7 20h14"/></svg>
+    </button>
+    <button class="tool-btn" data-tool="fill" title="Fill (G)">
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 7-8 8-7-7 8-8z"/><path d="M4 11h14"/><path d="M19 14s2 2.5 2 4a2 2 0 1 1-4 0c0-1.5 2-4 2-4z"/></svg>
+    </button>
+    <button class="tool-btn" data-tool="eyedropper" title="Eyedropper (I) — Alt-click anytime">
+      <svg viewBox="0 0 24 24"><path d="M13 7l4 4L7 21H3v-4L13 7z"/><path d="M15 5l2-2 4 4-2 2"/><path d="M14 6l4 4"/></svg>
+    </button>
+    <button class="tool-btn" data-tool="line" title="Line (L) — Shift snaps to 45°">
+      <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="5" r="1.6"/></svg>
+    </button>
+    <button class="tool-btn" data-tool="rect" title="Rectangle (R) — Shift for square">
+      <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
+    </button>
+    <button class="tool-btn" data-tool="ellipse" title="Ellipse (O) — Shift for circle">
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg>
+    </button>
+    <button class="tool-btn" data-tool="hand" title="Hand / Pan (H) — or hold Space">
+      <svg viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 0 1 4 0v4V5a2 2 0 0 1 4 0v5V7a2 2 0 0 1 4 0v7a7 7 0 0 1-14 0v-3a2 2 0 0 1 2-2z"/></svg>
+    </button>
+  </nav>
+
+  <div id="stage" data-tool="brush">
+    <canvas id="view"></canvas>
+    <div id="brushCursor"></div>
+  </div>
+
+  <aside id="sidebar">
+    <section class="panel" id="colorPanel">
+      <h2>Color</h2>
+      <div id="picker"></div>
+    </section>
+
+    <section class="panel" id="brushPanel">
+      <h2>Brush</h2>
+      <div id="brushTypes">
+        <button class="brush-type active" data-brush="pen">Pen</button>
+        <button class="brush-type" data-brush="pencil">Pencil</button>
+        <button class="brush-type" data-brush="marker">Marker</button>
+        <button class="brush-type" data-brush="airbrush">Airbrush</button>
+      </div>
+      <div class="slider-row">
+        <label for="brushSize">Size</label>
+        <input type="range" id="brushSize" min="1" max="200" value="14">
+        <span class="val" id="brushSizeVal">14</span>
+      </div>
+      <div class="slider-row">
+        <label for="brushOpacity">Opacity</label>
+        <input type="range" id="brushOpacity" min="1" max="100" value="100">
+        <span class="val" id="brushOpacityVal">100%</span>
+      </div>
+      <div class="slider-row">
+        <label for="brushSmoothing">Smoothing</label>
+        <input type="range" id="brushSmoothing" min="0" max="95" value="35">
+        <span class="val" id="brushSmoothingVal">35%</span>
+      </div>
+    </section>
+
+    <section class="panel" id="layersPanel">
+      <h2>Layers</h2>
+      <div class="slider-row">
+        <label for="layerOpacity">Opacity</label>
+        <input type="range" id="layerOpacity" min="0" max="100" value="100">
+        <span class="val" id="layerOpacityVal">100%</span>
+      </div>
+      <div class="layer-controls">
+        <button id="layerAdd" class="lbtn" title="Add layer">＋</button>
+        <button id="layerDuplicate" class="lbtn" title="Duplicate layer">⧉</button>
+        <button id="layerMerge" class="lbtn" title="Merge down">⇣</button>
+        <button id="layerUp" class="lbtn" title="Move up">↑</button>
+        <button id="layerDown" class="lbtn" title="Move down">↓</button>
+        <button id="layerDelete" class="lbtn" title="Delete layer">✕</button>
+      </div>
+      <div id="layerList"></div>
+    </section>
+  </aside>
+</div>
+
+<footer id="statusbar">
+  <span id="posLabel">X 0  Y 0</span>
+  <span id="sizeLabel"></span>
+  <span class="spacer"></span>
+  <span id="saveLabel"></span>
+  <span id="zoomLabel">100%</span>
+</footer>
+
+<dialog id="newDialog">
+  <form id="newForm">
+    <h3>New Canvas</h3>
+    <p class="dialog-note">This replaces the current canvas and its autosave. Export first if you want to keep it.</p>
+    <label class="dialog-row">Preset
+      <select id="newPreset">
+        <option value="">Custom</option>
+        <option value="1280x800">1280 × 800</option>
+        <option value="1920x1080">1920 × 1080 (HD)</option>
+        <option value="2048x2048">2048 × 2048 (Square)</option>
+        <option value="1080x1920">1080 × 1920 (Portrait)</option>
+        <option value="2480x3508">2480 × 3508 (A4 @300dpi)</option>
+      </select>
+    </label>
+    <label class="dialog-row">Width <input type="number" id="newWidth" min="16" max="8192" value="1280"></label>
+    <label class="dialog-row">Height <input type="number" id="newHeight" min="16" max="8192" value="800"></label>
+    <div class="dialog-buttons">
+      <button type="button" id="newCancel" class="tb-btn wide">Cancel</button>
+      <button type="submit" class="tb-btn wide accent">Create</button>
+    </div>
+  </form>
+</dialog>
+
+<input type="file" id="openFile" hidden accept=".json,application/json">
+<input type="file" id="imageFile" hidden accept="image/*">
+
+<script src="js/util.js"></script>
+<script src="js/document.js"></script>
+<script src="js/brushes.js"></script>
+<script src="js/viewport.js"></script>
+<script src="js/colorpicker.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
